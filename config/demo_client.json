@@ -1,0 +1,43 @@
+{
+  "client": "Acme Analytics (demo)",
+  "as_of": "2026-12-05",
+  "period": "2026-11",
+  "next_period": "2026-12",
+  "systems": {"ledger": "rillet", "billing": "maxio", "p2p": "jobscope"},
+  "kill_switch_all": false,
+  "policy": {
+    "max_discount_pct": 20,
+    "usage_spike_ratio": 2.0,
+    "invoice_change_pct": 25,
+    "bank_fee_tolerance": 50,
+    "price_tolerance_pct": 2,
+    "qty_tolerance_pct": 0,
+    "po_price_increase_pct": 5,
+    "recurring_change_pct": 10,
+    "recon_threshold": 500,
+    "flux_abs_threshold": 5000,
+    "flux_pct_threshold": 10,
+    "consolidation_window_days": 7,
+    "minimum_liquidity": 2900000,
+    "covenant_headroom_pct": 10,
+    "slack_close_channel": "#finance-close",
+    "slack_collections_channel": "#collections"
+  },
+  "agents": {
+    "1":  {"tier": 1, "approvers": ["billing.specialist", "billing.lead"]},
+    "2":  {"tier": 1, "approvers": ["billing.lead"]},
+    "3":  {"tier": 2, "max_amount": 25000, "min_confidence": 0.95, "approvers": ["billing.lead"]},
+    "4":  {"tier": 2, "max_amount": 10000, "min_confidence": 0.98, "approvers": ["ar.specialist", "controller"]},
+    "5":  {"tier": 1, "approvers": ["collector", "ar.specialist"], "never_contact_tags": ["strategic", "disputed"]},
+    "6":  {"tier": 3, "approvers": ["revenue.accountant", "controller"]},
+    "7":  {"tier": 1, "approvers": ["buyer", "purchasing.manager"], "manager_limit": 10000},
+    "8":  {"tier": 2, "max_amount": 20000, "min_confidence": 1.0, "approvers": ["ap.specialist", "ap.lead"]},
+    "9":  {"tier": 1, "approvers": ["ap.lead", "controller"]},
+    "10": {"tier": 1, "approvers": ["controller"]},
+    "11": {"tier": 1, "approvers": ["accountant", "controller"]},
+    "12": {"tier": 2, "max_amount": 10000, "min_confidence": 1.0, "approvers": ["accountant", "controller"]},
+    "13": {"tier": 0},
+    "14": {"tier": 0},
+    "15": {"tier": 1, "approvers": ["cfo"], "recipients": ["board@acme.example", "lender@bank.example"]}
+  }
+}
