@@ -16,7 +16,7 @@ class RecurringEntriesAgent(Agent):
         exceptions=["Amount outside expected range", "New schedule", "Missing support"],
         evidence="Entries with support and approver, schedule roll-forwards",
         kpis=["Entries posted on time", "Entries reversed or corrected"],
-        builds_on="Rillet Aura AI and recurring journal entries",
+        builds_on="Rillet prepaid and capitalized-commission schedules (reviewed, not reposted), Aura AI",
         discovery_questions=["Which entries are booked by hand every month?", "Who owns each schedule?"],
         auto_actions={"post_journal_entry"},
     )
@@ -40,6 +40,8 @@ class RecurringEntriesAgent(Agent):
                 conf = min(conf, 0.6)
                 self.flag("missing_support", f"{s['name']}: no support attached", s["id"])
                 notes.append("no support")
+            if s.get("auto_posted"):
+                continue   # Rillet already posts its own amortization schedules: review only, never post twice
             self.propose("ledger", "post_journal_entry", {
                 "entity": s["entity"], "date": end, "memo": f"{s['name']} {self.period}",
                 "lines": [{"account": s["debit"], "debit": s["amount"], "credit": 0}, {"account": s["credit"], "debit": 0, "credit": s["amount"]}],

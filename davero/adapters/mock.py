@@ -90,6 +90,10 @@ class MockBilling(BillingAdapter):
                                    "fee_writeoff": fee_writeoff})
         _log(self.s, self.platform, "apply_payment", ref=invoice_id, amount=amount, receipt=receipt_id)
 
+    def apply_receipt(self, receipt_id, allocations, fee_writeoff=0.0):
+        for n, a in enumerate(allocations):
+            self.apply_payment(a["invoice_id"], a["amount"], receipt_id, fee_writeoff if n == 0 else 0.0)
+
     def payments(self):
         return self.b["payments"]
 
@@ -146,14 +150,15 @@ class MockLedger(LedgerAdapter):
     def entities(self):
         return self.l["entities"]
 
-    def post_journal_entry(self, entity, date, lines, memo, support=None, source=""):
+    def post_journal_entry(self, entity, date, lines, memo, support=None, source="", reversal_date=None):
         dr = round(sum(x.get("debit", 0) for x in lines), 2)
         cr = round(sum(x.get("credit", 0) for x in lines), 2)
         if dr != cr:
             raise ValueError(f"Unbalanced entry: debits {dr} credits {cr}")
         je_id = f"JE-{len(self.l['journal_entries']) + 1:05d}"
         self.l["journal_entries"].append({"id": je_id, "entity": entity, "date": date, "lines": lines,
-                                          "memo": memo, "support": support or {}, "source": source})
+                                          "memo": memo, "support": support or {}, "source": source,
+                                          "reversal_date": reversal_date})
         _log(self.s, "rillet", "post_journal_entry", ref=je_id, entity=entity, amount=dr)
 
     def balances(self, entity, period):
@@ -297,6 +302,7 @@ class MockReporting(ReportingAdapter):
 
 
 def build_mock_adapters(store: dict, config: dict) -> dict:
+    """Sandbox adapters. For live platforms use davero.adapters.factory.build_adapters."""
     systems = config.get("systems", {})
     return {
         "crm": MockCRM(store),

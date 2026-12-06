@@ -20,8 +20,10 @@ class CRMAdapter:
 
 
 class BillingAdapter:
-    """Maxio, Tabs or Zenskar."""
+    """Maxio, Tabs, Zenskar, or Rillet itself."""
     platform: str = "billing"
+    books_bank_fees: bool = False        # True when apply_receipt books short-pay fees itself
+    same_system_as_ledger: bool = False  # True when billing and GL are one system (no subledger tie-out)
 
     def customers(self) -> list[dict]: raise NotImplementedError
     def find_customer_by_name(self, name: str) -> dict | None: raise NotImplementedError
@@ -35,6 +37,10 @@ class BillingAdapter:
     def hold_invoice(self, invoice_id: str, reason: str) -> None: raise NotImplementedError
     def release_invoice(self, invoice_id: str) -> None: raise NotImplementedError
     def apply_payment(self, invoice_id: str, amount: float, receipt_id: str, fee_writeoff: float = 0.0) -> None: raise NotImplementedError
+    def apply_receipt(self, receipt_id: str, allocations: list[dict], fee_writeoff: float = 0.0) -> None:
+        """Match one receipt to invoices. allocations: [{invoice_id, amount}]"""
+        raise NotImplementedError
+
     def payments(self) -> list[dict]: raise NotImplementedError
     def promises(self) -> list[dict]: raise NotImplementedError
     def record_promise(self, invoice_id: str, amount: float, promise_date: str, note: str = "") -> None: raise NotImplementedError
@@ -51,8 +57,9 @@ class BillingAdapter:
 class LedgerAdapter:
     """Rillet."""
 
-    def post_journal_entry(self, entity: str, date: str, lines: list[dict], memo: str, support: dict | None = None, source: str = "") -> None:
-        """lines: [{account, debit, credit, department?}]"""
+    def post_journal_entry(self, entity: str, date: str, lines: list[dict], memo: str, support: dict | None = None,
+                           source: str = "", reversal_date: str | None = None) -> None:
+        """lines: [{account, debit, credit, department?}]; reversal_date auto-reverses the entry."""
         raise NotImplementedError
 
     def balances(self, entity: str, period: str) -> dict: raise NotImplementedError

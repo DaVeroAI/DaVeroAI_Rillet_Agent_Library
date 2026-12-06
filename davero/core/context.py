@@ -56,13 +56,13 @@ class SandboxState:
 
 
 class Context:
-    def __init__(self, config: dict, state: SandboxState, llm: LLM | None = None):
-        from ..adapters.mock import build_mock_adapters
+    def __init__(self, config: dict, state: SandboxState, llm: LLM | None = None, rillet_client=None):
+        from ..adapters.factory import build_adapters
 
         self.config = copy.deepcopy(config)
         self.state = state
         self.llm = llm or LLM()
-        self.adapters = build_mock_adapters(state.store, self.config)
+        self.adapters = build_adapters(state.store, self.config, rillet_client)
         self.control = ControlPlane(self.config, state)
         self.output_dir = Path(self.config.get("output_dir", ROOT / "outputs"))
 

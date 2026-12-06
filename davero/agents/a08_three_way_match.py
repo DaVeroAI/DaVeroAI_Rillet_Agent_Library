@@ -32,7 +32,7 @@ class ThreeWayMatchAgent(Agent):
         for b in self.p2p.bills():
             if b["status"] != "received":
                 continue
-            total = round(sum(l["qty"] * l["unit_price"] for l in b["lines"]), 2)
+            total = round(sum((l["qty"] if l.get("qty") is not None else 1) * l["unit_price"] for l in b["lines"]), 2)
             key = (b["vendor_id"], b["vendor_invoice"])
             if key in seen:
                 self.flag("duplicate_bill", f"{b['id']} repeats vendor invoice {b['vendor_invoice']} already entered as {seen[key]}", b["id"], "block")
@@ -52,12 +52,21 @@ class ThreeWayMatchAgent(Agent):
             for l in b["lines"]:
                 pl = next(x for x in po["lines"] if x["line"] == l["line"])
                 rec = received.get((po["id"], l["line"]), 0)
-                if l["qty"] > rec * (1 + qtol / 100):
-                    issues.append(f"line {l['line']}: billed {l['qty']:g}, received {rec:g}")
-                pv = pct(l["unit_price"], pl["unit_price"])
-                if pv > ptol:
-                    issues.append(f"line {l['line']}: price {l['unit_price']:,.2f} vs PO {pl['unit_price']:,.2f} ({pv:+.1f}%)")
-                coding.append({"account": pl["account"], "department": pl["department"], "amount": round(l["qty"] * l["unit_price"], 2)})
+                if l.get("qty") is None:
+                    # Bill line has an amount only (e.g. Rillet bills): match on value received x PO price
+                    expected = rec * pl["unit_price"]
+                    vv = pct(l["unit_price"], expected) if expected else 100.0
+                    if vv > ptol:
+                        issues.append(f"line {l['line']}: billed {l['unit_price']:,.2f} vs received value {expected:,.2f} ({vv:+.1f}%)")
+                    line_amount = l["unit_price"]
+                else:
+                    if l["qty"] > rec * (1 + qtol / 100):
+                        issues.append(f"line {l['line']}: billed {l['qty']:g}, received {rec:g}")
+                    pv = pct(l["unit_price"], pl["unit_price"])
+                    if pv > ptol:
+                        issues.append(f"line {l['line']}: price {l['unit_price']:,.2f} vs PO {pl['unit_price']:,.2f} ({pv:+.1f}%)")
+                    line_amount = l["qty"] * l["unit_price"]
+                coding.append({"account": pl["account"], "department": pl["department"], "amount": round(line_amount, 2)})
             if issues:
                 for msg in issues:
                     self.flag("match_variance", msg, b["id"])

@@ -1,6 +1,6 @@
 """Agent 10 · Spend accrual builder (procure-to-pay → Rillet)."""
 from ..core.agent import Agent, AgentCard
-from ..core.util import period_end, period_start, prev_period
+from ..core.util import add_days, period_end, period_start, prev_period
 
 
 class SpendAccrualAgent(Agent):
@@ -53,6 +53,7 @@ class SpendAccrualAgent(Agent):
             total_all += total
             self.propose("ledger", "post_journal_entry", {
                 "entity": entity, "date": end, "memo": f"Spend accruals {self.period}",
+                "reversal_date": add_days(end, 1),   # auto-reverses on day 1 of next period
                 "lines": lines + [{"account": "2100", "debit": 0, "credit": total}],
                 "support": {"schedule": [s for s in schedule if s["entity"] == entity]}, "source": "agent-10"},
                 f"Accrue {len(lines)} items for {entity}", confidence=0.9, amount=total, ref=f"ACC-{self.period}-{entity}")

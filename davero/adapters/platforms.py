@@ -10,7 +10,7 @@ Scope each credential to the actions on the agent cards that use it (least privi
 """
 from __future__ import annotations
 
-from .base import BillingAdapter, LedgerAdapter, P2PAdapter
+from .base import BillingAdapter, P2PAdapter
 
 
 class _NotConnected:
@@ -23,18 +23,8 @@ class _NotConnected:
         )
 
 
-class RilletLedger(_NotConnected, LedgerAdapter):
-    """General ledger, close and reporting. Extends Rillet's native Aura AI rather than duplicating it."""
-    platform = "Rillet"
-
-    def post_journal_entry(self, entity, date, lines, memo, support=None, source=""):
-        self._todo("post_journal_entry")
-
-    def balances(self, entity, period):
-        self._todo("balances")
-
-    def trial_balance(self, entity, period):
-        self._todo("trial_balance")
+# Rillet is fully implemented in davero/adapters/rillet/ (ledger, billing, bank, payables, webhooks).
+from .rillet import RilletLedger  # noqa: E402,F401  (kept for backwards compatibility)
 
 
 class MaxioBilling(_NotConnected, BillingAdapter):

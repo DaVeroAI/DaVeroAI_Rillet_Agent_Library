@@ -33,7 +33,7 @@ python -m davero approve P-xxxxxxxx --as billing.specialist
 python -m davero audit                   # outputs/audit_log.jsonl
 python -m davero cards                   # writes cards/*.md and *.json (one agent card per agent)
 python -m davero reset                   # back to the original sample data
-python -m pytest                         # replay tests (21)
+python -m pytest                         # replay tests + Rillet adapter tests (50; 3 more run with a sandbox key)
 ```
 
 **Claude mode:** run `pip install anthropic`, set `ANTHROPIC_API_KEY`, and set `DAVERO_MODEL` to the Claude model your account uses. Claude then reads contracts and remittances, using tool use with a forced tool choice so the output always matches a JSON schema. It also drafts collection emails, ASC 606 memos, flux commentary and the board-pack summary. All matching, maths and policy checks stay deterministic in code. To force rules-only mode, set `DAVERO_OFFLINE=1`.
@@ -45,8 +45,8 @@ config/<client>.json      tiers, limits, approvers, policy thresholds  (layer 4:
 davero/agents/            15 agents; each has an AgentCard + execute()  (layer 3: library)
 davero/core/llm.py        Claude for documents and drafting             (layer 2: shared skills)
 davero/adapters/          base.py interfaces = common finance data model (layer 1)
-                          mock.py  = sandbox; platforms.py = Rillet, Maxio, Tabs, Zenskar,
-                          Jobscope, Ramp skeletons to complete per client
+                          mock.py = sandbox; rillet/ = live Rillet adapters;
+                          platforms.py = Maxio, Tabs, Zenskar, Jobscope, Ramp skeletons
 davero/core/control.py    control plane: tiers, approvals, SoD, kill switch, audit log
 tests/test_agents.py      replay tests: the planted edge cases each agent must catch
 ```
@@ -60,6 +60,10 @@ An agent never writes to a system directly. It makes **proposals**, and the cont
 
 Approvals are refused for agents, for people not on the approver list, and for the same person approving twice. Setting `"paused": true` on one agent, or `"kill_switch_all": true` for all of them, stops agents at once.
 
+## Running on Rillet
+
+Live Rillet adapters (ledger, billing and AR, bank feed, payables, webhooks) are in `davero/adapters/rillet/`. Set `"rillet": {"enabled": true, ...}` in the client config and export `RILLET_API_KEY`. See [docs/RILLET.md](docs/RILLET.md) for the endpoint used by each agent, the setup inside Rillet, and the points to confirm in the sandbox. Tests run against an in-memory fake Rillet (`tests/fake_rillet.py`). Read-only smoke tests run against the real sandbox when a key is set (`tests/test_rillet_sandbox.py`).
+
 ## Taking an agent to a client
 
 1. Copy `config/demo_client.json`, then set the client's systems, approvers, limits and policies. Start every agent at tier 1.
@@ -70,5 +74,5 @@ Approvals are refused for agents, for people not on the approver list, and for t
 ## Notes and limits
 
 - All sample data is invented. The accounting logic, including ASC 606 modification rules, accrual estimates and cash-application tolerances, is a starting point. The client's controller or auditor must review it before production use.
-- Platform API endpoints are deliberately left out of `platforms.py`. Confirm them from each platform's partner documentation.
+- Rillet is connected (API v4). Maxio, Tabs, Zenskar, Jobscope and Ramp endpoints are still left out of `platforms.py`. Confirm them from each platform's partner documentation.
 - Credentials belong in environment variables or a secrets manager, scoped to the actions on each agent card.

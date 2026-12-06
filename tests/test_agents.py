@@ -73,9 +73,10 @@ def test_03_invoice_triage_holds_and_releases(ctx):
 def test_04_cash_application(ctx):
     r = run(ctx, 4)
     p = by_ref(r)
-    assert p["R-501>INV-1901"].status == "auto_applied"
-    assert p["R-502>INV-1902"].amount == 2000 and p["R-502>INV-1908"].amount == 2000
-    assert p["R-503>INV-1903"].payload["fee_writeoff"] == 25.0
+    assert p["R-501"].status == "auto_applied"
+    assert [a["invoice_id"] for a in p["R-502"].payload["allocations"]] == ["INV-1902", "INV-1908"]
+    assert p["R-503"].payload["fee_writeoff"] == 25.0
+    assert "R-503-fee" in p                                        # mock billing does not book fees itself
     assert "unidentified_payer" in codes(r)
     assert r.report["cash_unapplied"] == 3000.0
 
@@ -221,5 +222,5 @@ def test_claude_tool_use_path(tmp_path):
     r = AGENTS[4](ctx).run()
     req = llm.client.requests[0]
     assert req["tool_choice"] == {"type": "tool", "name": "record_remittance"}
-    assert "R-502>INV-1908" in by_ref(r)
+    assert by_ref(r)["R-502"].payload["allocations"][1]["invoice_id"] == "INV-1908"
     assert any(c["mode"] == "claude" for c in llm.calls)

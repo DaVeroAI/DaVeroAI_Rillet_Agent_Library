@@ -28,7 +28,13 @@ class RevenueEdgeCaseAgent(Agent):
 
     def execute(self):
         handled = []
-        for m in self.billing.contract_modifications():
+        try:
+            mods = self.billing.contract_modifications()
+        except NotImplementedError as e:
+            self.flag("handled_by_platform", str(e), "", "info")
+            self.report = {"modifications_reviewed": 0}
+            return
+        for m in mods:
             ref = m["id"]
             try:
                 sch = self.billing.revenue_schedule(m["contract_id"])

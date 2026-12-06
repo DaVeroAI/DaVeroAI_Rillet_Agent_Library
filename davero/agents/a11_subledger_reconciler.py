@@ -36,7 +36,10 @@ class SubledgerReconcilerAgent(Agent):
         end = period_end(self.period)
         recs = []
         sync = self.billing.sync_log()
-        for entity in self.ledger.entities():
+        same = getattr(self.billing, "same_system_as_ledger", False)
+        if same:
+            self.flag("subledger_not_applicable", "Billing runs in the ledger itself (Rillet): no billing-to-GL tie-out needed", "", "info")
+        for entity in ([] if same else self.ledger.entities()):
             gl = self.ledger.balances(entity, self.period)
             sub = self.billing.subledger(entity)
             for key, acct in SUBLEDGER_TO_GL.items():
