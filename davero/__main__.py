@@ -1,6 +1,6 @@
 """Command line for the sandbox.
 
-  python -m davero list                       list the 15 agents and their tiers
+  python -m davero list                       list the 18 agents and their tiers
   python -m davero run 4                      run one agent (or: run all)
   python -m davero queue                      show proposals waiting for a person
   python -m davero approve P-1a2b3c4d --as ar.specialist

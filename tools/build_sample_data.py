@@ -354,7 +354,65 @@ p2p = {
     ],
 }
 
-files = {"crm": crm, "billing": billing, "usage_feed": usage_feed, "bank": bank, "ledger": ledger, "p2p": p2p}
+# ---------------------------------------------------------------- Agents 16-18 (board deck, multi-ERP, payroll)
+ledger["account_names"].update({
+    "1310": "Due from DE01", "2150": "Payroll liabilities (clearing)", "2160": "Accrued PTO", "2170": "Accrued bonus",
+    "2310": "Due to US01", "6010": "Payroll taxes", "6050": "Bonus expense",
+})
+# Planted: 8,700 left in payroll clearing (off-cycle bonus run posted, cash payment not recorded);
+# PTO liability below the register; due from DE01 of 10,000 against 12,000 in DE01's NetSuite books.
+ledger["balances"]["US01"]["2026-11"].update({"2150": 8700.0, "2160": 30000.0, "2170": 40000.0, "1310": 10000.0})
+
+payroll = {
+    "provider": "rippling",
+    "departments": ["ENG", "G&A", "SALES", "RevOps"],          # RevOps is new and not mapped in Rillet yet
+    "employees": [
+        {"id": "E-01", "name": "Avery Chen", "entity": "US01", "department": "ENG", "annual_salary": 180000.0, "status": "active", "start_date": "2024-03-01", "pto_hours": 96.0, "bonus_plan": "STD"},
+        {"id": "E-02", "name": "Blake Rivera", "entity": "US01", "department": "ENG", "annual_salary": 165000.0, "status": "active", "start_date": "2025-01-15", "pto_hours": 120.0, "bonus_plan": "STD"},
+        {"id": "E-03", "name": "Casey Morgan", "entity": "US01", "department": "SALES", "annual_salary": 140000.0, "status": "active", "start_date": "2025-06-01", "pto_hours": 64.0, "bonus_plan": None},
+        {"id": "E-04", "name": "Devon Patel", "entity": "US01", "department": "G&A", "annual_salary": 150000.0, "status": "active", "start_date": "2023-09-01", "pto_hours": 110.0, "bonus_plan": "EXEC"},
+        {"id": "E-05", "name": "Emery Brooks", "entity": "US01", "department": "RevOps", "annual_salary": 120000.0, "status": "active", "start_date": "2026-11-02", "pto_hours": 8.0, "bonus_plan": None},
+        {"id": "E-06", "name": "Finley Ward", "entity": "US01", "department": "SALES", "annual_salary": 130000.0, "status": "terminated", "start_date": "2024-02-01", "termination_date": "2026-11-06", "pto_hours": 0.0, "bonus_plan": None},
+        {"id": "E-07", "name": "Harper Lewis", "entity": "UK01", "department": "G&A", "annual_salary": 144000.0, "status": "active", "start_date": "2025-04-01", "pto_hours": 40.0, "bonus_plan": None},
+    ],
+    "bonus_plans": {"STD": {"target_pct": 10, "attainment_pct": 100}, "EXEC": {"target_pct": 25, "attainment_pct": 80}},
+    "pay_runs": [
+        {"id": "PR-US-21", "entity": "US01", "type": "regular", "status": "finalized", "period_start": "2026-10-26", "period_end": "2026-11-08",
+         "pay_date": "2026-11-13", "gross": 34000.0, "employer_taxes": 2600.0, "net": 24500.0,
+         "lines": [{"employee_id": "E-01", "gross": 6923.08}, {"employee_id": "E-02", "gross": 6346.15}, {"employee_id": "E-03", "gross": 5384.62},
+                   {"employee_id": "E-04", "gross": 5769.23}, {"employee_id": "E-05", "gross": 2769.23}, {"employee_id": "E-06", "gross": 6807.69}]},
+        {"id": "PR-US-22", "entity": "US01", "type": "regular", "status": "finalized", "period_start": "2026-11-09", "period_end": "2026-11-22",
+         "pay_date": "2026-11-27", "gross": 32100.0, "employer_taxes": 2450.0, "net": 23100.0,
+         "lines": [{"employee_id": "E-01", "gross": 6923.08}, {"employee_id": "E-02", "gross": 6346.15}, {"employee_id": "E-03", "gross": 5384.62},
+                   {"employee_id": "E-04", "gross": 5769.23}, {"employee_id": "E-05", "gross": 4615.38}, {"employee_id": "E-06", "gross": 3061.54}]},
+        {"id": "PR-US-23", "entity": "US01", "type": "off_cycle", "status": "finalized", "period_start": "2026-11-01", "period_end": "2026-11-30",
+         "pay_date": "2026-11-25", "gross": 12000.0, "employer_taxes": 900.0, "net": 8700.0,
+         "lines": [{"employee_id": "E-03", "gross": 12000.0}]},
+        {"id": "PR-UK-11", "entity": "UK01", "type": "regular", "status": "finalized", "period_start": "2026-11-01", "period_end": "2026-11-30",
+         "pay_date": "2026-11-27", "gross": 12000.0, "employer_taxes": 1650.0, "net": 8400.0,
+         "lines": [{"employee_id": "E-07", "gross": 12000.0}]},
+    ],
+}
+
+external_ledgers = {
+    # Entities still on another ERP (acquisitions not yet migrated to Rillet). Trial balances are
+    # period activity in local currency, debits positive and credits negative, as exported.
+    "sources": [
+        {"entity": "DE01", "system": "netsuite", "currency": "EUR", "name": "Acme GmbH (acquired 2026)"},
+        {"entity": "CA01", "system": "quickbooks", "currency": "CAD", "name": "Acme Canada Inc."},
+    ],
+    "trial_balances": {
+        "DE01": {"2026-11": {"40000": -50000.0, "50000": 8000.0, "60100": 25000.0, "60200": 4000.0, "10000": 25000.0, "21000": -12000.0}},
+        "CA01": {"2026-11": {"Sales": -20000.0, "Payroll": 9000.0, "Rent": 2000.0, "Merchant fees": 1000.0, "Bank": 8000.0}},
+    },
+    "account_names": {
+        "DE01": {"40000": "Umsatzerloese", "50000": "Hosting", "60100": "Gehaelter", "60200": "Miete", "10000": "Bank", "21000": "Verbindlichkeiten US01"},
+        "CA01": {},
+    },
+}
+
+files = {"crm": crm, "billing": billing, "usage_feed": usage_feed, "bank": bank, "ledger": ledger, "p2p": p2p,
+         "payroll": payroll, "external_ledgers": external_ledgers}
 for name, data in files.items():
     (OUT / f"{name}.json").write_text(json.dumps(data, indent=2) + "\n")
 for name, text in contracts.items():

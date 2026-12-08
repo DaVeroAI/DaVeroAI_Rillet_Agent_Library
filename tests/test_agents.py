@@ -33,8 +33,8 @@ def by_ref(result):
     return {p.ref: p for p in result.proposals}
 
 
-def test_registry_has_15_agents_with_complete_cards():
-    assert sorted(AGENTS) == list(range(1, 16))
+def test_registry_has_18_agents_with_complete_cards():
+    assert sorted(AGENTS) == list(range(1, 19))
     for cls in AGENTS.values():
         c = cls.card
         assert c.purpose and c.trigger and c.steps and c.exceptions and c.kpis and c.discovery_questions
@@ -161,6 +161,48 @@ def test_15_pack_ties_out(ctx, tmp_path):
     assert "tie_out_failed" not in codes(r)
     assert {"covenant_near_breach", "close_not_complete"} <= set(codes(r))
     assert (tmp_path / "board_pack_2026-11.md").exists()
+
+
+def test_16_board_deck_traces_and_flags(ctx, tmp_path):
+    r = run(ctx, 16)
+    assert codes(r) == ["close_not_complete", "restated_kpi", "untraced_kpi"]
+    restated = next(f for f in r.findings if f.code == "restated_kpi")
+    assert restated.ref == "EBITDA"                                 # deck said -1,900; books say -2,900
+    assert r.report["kpis"] == 10                                   # NPS left out until it has a source
+    assert r.report["variances_explained"] == 2                     # software and professional fees
+    assert (tmp_path / "board_deck_2026-11.md").exists() and (tmp_path / "board_deck_2026-11_kpi_trace.csv").exists()
+    assert r.proposals[0].action == "publish_pack" and r.proposals[0].status == "queued"
+
+
+def test_17_multi_erp_imports_clean_entities_only(ctx):
+    r = run(ctx, 17)
+    assert codes(r) == ["intercompany_mismatch", "unmapped_account"]
+    p = by_ref(r)
+    assert set(p) == {"MERP-DE01-2026-11"}                          # CA01 blocked: Merchant fees unmapped
+    lines = {x["account"]: x for x in p["MERP-DE01-2026-11"].payload["lines"]}
+    assert lines["4000"]["credit"] == 50000.0 and lines["2310"]["credit"] == 12000.0
+    assert p["MERP-DE01-2026-11"].amount == 62000.0
+
+
+def test_17_unbalanced_trial_balance_is_blocked(ctx):
+    ctx.state.store["external_ledgers"]["trial_balances"]["DE01"]["2026-11"]["40000"] = -49000.0
+    r = run(ctx, 17)
+    assert "tb_unbalanced" in codes(r)
+    assert "MERP-DE01-2026-11" not in by_ref(r)
+
+
+def test_18_payroll_close(ctx):
+    r = run(ctx, 18)
+    assert codes(r) == ["paid_after_termination", "payroll_clearing_not_zero", "unmapped_department"]
+    assert "PR-US-23" in next(f.message for f in r.findings if f.code == "payroll_clearing_not_zero")
+    p = by_ref(r)
+    assert set(p) == {"PAYACC-2026-11-US01", "BONUS-2026-11-US01", "PTO-2026-11-UK01"}
+    acc = p["PAYACC-2026-11-US01"]
+    assert acc.payload["reversal_date"] == "2026-12-01"
+    gross = round(755000 / 260 * 6, 2)                                # 6 working days, active staff only
+    assert acc.amount == round(gross + round(gross * 0.0765, 2), 2)   # plus employer tax
+    assert p["BONUS-2026-11-US01"].amount == 5375.0                   # 1,500 + 1,375 + 2,500
+    assert p["PTO-2026-11-UK01"].amount == 2769.23
 
 
 # ---- control plane -----------------------------------------------------------

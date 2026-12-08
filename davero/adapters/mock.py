@@ -4,7 +4,7 @@ from __future__ import annotations
 import datetime as _dt
 
 from .base import (BankAdapter, BillingAdapter, CommsAdapter, CRMAdapter, LedgerAdapter,
-                   P2PAdapter, ReportingAdapter, UsageFeedAdapter)
+                   P2PAdapter, ReportingAdapter, UsageFeedAdapter, PayrollAdapter, ExternalLedgerAdapter)
 
 
 def _log(store, system, action, **data):
@@ -24,6 +24,9 @@ class MockCRM(CRMAdapter):
 
     def price_book(self):
         return {p["sku"]: p for p in self.s["crm"]["price_book"]}
+
+    def open_pipeline(self):
+        return [d for d in self.s["crm"]["deals"] if d["stage"] not in ("closed_won", "closed_lost")]
 
 
 class MockBilling(BillingAdapter):
@@ -280,6 +283,37 @@ class MockP2P(P2PAdapter):
         return self.p["vendor_spend_history"]
 
 
+class MockPayroll(PayrollAdapter):
+    def __init__(self, store):
+        self.p = store.get("payroll", {"pay_runs": [], "employees": [], "departments": [], "bonus_plans": {}})
+
+    def pay_runs(self, period):
+        return [r for r in self.p["pay_runs"] if r["pay_date"].startswith(period)]
+
+    def employees(self):
+        return self.p["employees"]
+
+    def departments(self):
+        return self.p["departments"]
+
+    def bonus_plans(self):
+        return self.p["bonus_plans"]
+
+
+class MockExternalLedgers(ExternalLedgerAdapter):
+    def __init__(self, store):
+        self.x = store.get("external_ledgers", {"sources": [], "trial_balances": {}, "account_names": {}})
+
+    def sources(self):
+        return self.x["sources"]
+
+    def trial_balance(self, entity, period):
+        return self.x["trial_balances"].get(entity, {}).get(period, {})
+
+    def account_name(self, entity, account):
+        return self.x["account_names"].get(entity, {}).get(account, account)
+
+
 class MockComms(CommsAdapter):
     def __init__(self, store):
         self.s = store
@@ -313,4 +347,6 @@ def build_mock_adapters(store: dict, config: dict) -> dict:
         "p2p": MockP2P(store, systems.get("p2p", "jobscope")),
         "comms": MockComms(store),
         "reporting": MockReporting(store),
+        "payroll": MockPayroll(store),
+        "external_ledgers": MockExternalLedgers(store),
     }

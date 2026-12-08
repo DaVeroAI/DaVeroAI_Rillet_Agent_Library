@@ -3,7 +3,11 @@
   "as_of": "2026-12-05",
   "period": "2026-11",
   "next_period": "2026-12",
-  "systems": {"ledger": "rillet", "billing": "maxio", "p2p": "jobscope"},
+  "systems": {
+    "ledger": "rillet",
+    "billing": "maxio",
+    "p2p": "jobscope"
+  },
   "kill_switch_all": false,
   "policy": {
     "max_discount_pct": 20,
@@ -24,20 +28,220 @@
     "slack_collections_channel": "#collections"
   },
   "agents": {
-    "1":  {"tier": 1, "approvers": ["billing.specialist", "billing.lead"]},
-    "2":  {"tier": 1, "approvers": ["billing.lead"]},
-    "3":  {"tier": 2, "max_amount": 25000, "min_confidence": 0.95, "approvers": ["billing.lead"]},
-    "4":  {"tier": 2, "max_amount": 10000, "min_confidence": 0.98, "approvers": ["ar.specialist", "controller"]},
-    "5":  {"tier": 1, "approvers": ["collector", "ar.specialist"], "never_contact_tags": ["strategic", "disputed"]},
-    "6":  {"tier": 3, "approvers": ["revenue.accountant", "controller"]},
-    "7":  {"tier": 1, "approvers": ["buyer", "purchasing.manager"], "manager_limit": 10000},
-    "8":  {"tier": 2, "max_amount": 20000, "min_confidence": 1.0, "approvers": ["ap.specialist", "ap.lead"]},
-    "9":  {"tier": 1, "approvers": ["ap.lead", "controller"]},
-    "10": {"tier": 1, "approvers": ["controller"]},
-    "11": {"tier": 1, "approvers": ["accountant", "controller"]},
-    "12": {"tier": 2, "max_amount": 10000, "min_confidence": 1.0, "approvers": ["accountant", "controller"]},
-    "13": {"tier": 0},
-    "14": {"tier": 0},
-    "15": {"tier": 1, "approvers": ["cfo"], "recipients": ["board@acme.example", "lender@bank.example"]}
+    "1": {
+      "tier": 1,
+      "approvers": [
+        "billing.specialist",
+        "billing.lead"
+      ]
+    },
+    "2": {
+      "tier": 1,
+      "approvers": [
+        "billing.lead"
+      ]
+    },
+    "3": {
+      "tier": 2,
+      "max_amount": 25000,
+      "min_confidence": 0.95,
+      "approvers": [
+        "billing.lead"
+      ]
+    },
+    "4": {
+      "tier": 2,
+      "max_amount": 10000,
+      "min_confidence": 0.98,
+      "approvers": [
+        "ar.specialist",
+        "controller"
+      ]
+    },
+    "5": {
+      "tier": 1,
+      "approvers": [
+        "collector",
+        "ar.specialist"
+      ],
+      "never_contact_tags": [
+        "strategic",
+        "disputed"
+      ]
+    },
+    "6": {
+      "tier": 3,
+      "approvers": [
+        "revenue.accountant",
+        "controller"
+      ]
+    },
+    "7": {
+      "tier": 1,
+      "approvers": [
+        "buyer",
+        "purchasing.manager"
+      ],
+      "manager_limit": 10000
+    },
+    "8": {
+      "tier": 2,
+      "max_amount": 20000,
+      "min_confidence": 1.0,
+      "approvers": [
+        "ap.specialist",
+        "ap.lead"
+      ]
+    },
+    "9": {
+      "tier": 1,
+      "approvers": [
+        "ap.lead",
+        "controller"
+      ]
+    },
+    "10": {
+      "tier": 1,
+      "approvers": [
+        "controller"
+      ]
+    },
+    "11": {
+      "tier": 1,
+      "approvers": [
+        "accountant",
+        "controller"
+      ]
+    },
+    "12": {
+      "tier": 2,
+      "max_amount": 10000,
+      "min_confidence": 1.0,
+      "approvers": [
+        "accountant",
+        "controller"
+      ]
+    },
+    "13": {
+      "tier": 0
+    },
+    "14": {
+      "tier": 0
+    },
+    "15": {
+      "tier": 1,
+      "approvers": [
+        "cfo"
+      ],
+      "recipients": [
+        "board@acme.example",
+        "lender@bank.example"
+      ]
+    },
+    "16": {
+      "tier": 1,
+      "approvers": [
+        "cfo"
+      ],
+      "recipients": [
+        "board@acme.example"
+      ]
+    },
+    "17": {
+      "tier": 1,
+      "approvers": [
+        "consolidation.accountant",
+        "controller"
+      ]
+    },
+    "18": {
+      "tier": 1,
+      "approvers": [
+        "payroll.accountant",
+        "controller"
+      ]
+    }
+  },
+  "board": {
+    "label": "Q4 2026 (through November)",
+    "variance_abs": 5000,
+    "variance_pct": 10,
+    "last_reported": {
+      "period": "2026-10",
+      "values": {
+        "Revenue": 232600,
+        "ARR": 2700000,
+        "EBITDA": -1900
+      }
+    },
+    "custom_kpis": [
+      {
+        "name": "Logo churn (TTM)",
+        "value": "4%",
+        "definition": "Customers lost in the last 12 months / customers 12 months ago",
+        "source": "Maxio churn report"
+      },
+      {
+        "name": "Net Promoter Score",
+        "value": 48,
+        "source": ""
+      }
+    ],
+    "recipients": [
+      "board@acme.example"
+    ]
+  },
+  "multi_erp": {
+    "mappings": {
+      "DE01": {
+        "40000": "4000",
+        "50000": "5000",
+        "60100": "6000",
+        "60200": "6200",
+        "10000": "1000",
+        "21000": "2310"
+      },
+      "CA01": {
+        "Sales": "4000",
+        "Payroll": "6000",
+        "Rent": "6200",
+        "Bank": "1000"
+      }
+    },
+    "rillet_currency": {
+      "DE01": "EUR",
+      "CA01": "CAD"
+    },
+    "intercompany": [
+      {
+        "source_entity": "DE01",
+        "source_account": "21000",
+        "rillet_entity": "US01",
+        "rillet_account": "1310"
+      }
+    ],
+    "ic_tolerance": 1.0
+  },
+  "payroll": {
+    "department_map": {
+      "ENG": "ENG",
+      "G&A": "G&A",
+      "SALES": "SALES"
+    },
+    "expense_account": "6000",
+    "tax_expense_account": "6010",
+    "accrued_payroll_account": "2100",
+    "liability_account": "2150",
+    "bonus_expense_account": "6050",
+    "bonus_account": "2170",
+    "pto_account": "2160",
+    "employer_tax_rate_pct": {
+      "US01": 7.65,
+      "UK01": 13.8
+    },
+    "hours_per_year": 2080,
+    "clearing_tolerance": 1.0,
+    "pto_tolerance": 1000,
+    "holidays": []
   }
 }

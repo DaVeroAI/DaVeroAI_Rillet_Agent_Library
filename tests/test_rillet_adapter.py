@@ -303,3 +303,13 @@ def test_agent10_accrual_posts_with_auto_reversal_after_approval(rctx, fake):
     rctx.control.approve(acc.id, "controller", rctx)
     body = fake.calls("POST", "/journal-entries")[0]["body"]
     assert body["reversal_date"] == "2026-12-01" and body["subsidiary_id"] == US
+
+
+def test_agents_16_to_18_run_on_rillet(rctx, fake):
+    r16 = AGENTS[16](rctx).run()
+    assert r16.report["kpis"] >= 9 and r16.proposals[0].status == "queued"
+    r17 = AGENTS[17](rctx).run()                      # outside entities come from their own ERPs
+    assert "MERP-DE01-2026-11" in {p.ref for p in r17.proposals}
+    r18 = AGENTS[18](rctx).run()                      # payroll register from the provider, balances from Rillet
+    assert {p.ref for p in r18.proposals} >= {"PAYACC-2026-11-US01", "BONUS-2026-11-US01"}
+    assert not fake.calls("POST", "/journal-entries")  # nothing posts before approval

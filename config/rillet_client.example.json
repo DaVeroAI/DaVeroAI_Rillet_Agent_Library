@@ -2,22 +2,51 @@
   "client": "Example client on Rillet",
   "as_of": "2026-12-05",
   "period": "2026-11",
-  "systems": {"ledger": "rillet", "billing": "rillet", "payables": "rillet", "p2p": "jobscope"},
+  "systems": {
+    "ledger": "rillet",
+    "billing": "rillet",
+    "payables": "rillet",
+    "p2p": "jobscope"
+  },
   "kill_switch_all": false,
   "policy": {
-    "max_discount_pct": 20, "usage_spike_ratio": 2.0, "invoice_change_pct": 25, "bank_fee_tolerance": 50,
-    "price_tolerance_pct": 2, "qty_tolerance_pct": 0, "po_price_increase_pct": 5, "recurring_change_pct": 10,
-    "recon_threshold": 500, "flux_abs_threshold": 5000, "flux_pct_threshold": 10, "consolidation_window_days": 7,
-    "slack_close_channel": "#finance-close", "slack_collections_channel": "#collections"
+    "max_discount_pct": 20,
+    "usage_spike_ratio": 2.0,
+    "invoice_change_pct": 25,
+    "bank_fee_tolerance": 50,
+    "price_tolerance_pct": 2,
+    "qty_tolerance_pct": 0,
+    "po_price_increase_pct": 5,
+    "recurring_change_pct": 10,
+    "recon_threshold": 500,
+    "flux_abs_threshold": 5000,
+    "flux_pct_threshold": 10,
+    "consolidation_window_days": 7,
+    "slack_close_channel": "#finance-close",
+    "slack_collections_channel": "#collections"
   },
   "rillet": {
     "enabled": true,
     "environment": "sandbox",
     "api_version": "4",
-    "subsidiaries": {"US01": "<subsidiary uuid>", "UK01": "<subsidiary uuid>"},
+    "subsidiaries": {
+      "US01": "<subsidiary uuid>",
+      "UK01": "<subsidiary uuid>",
+      "<OUTSIDE ENTITY, e.g. DE01>": "<subsidiary uuid in local currency>"
+    },
     "elimination_subsidiary_id": "<elimination subsidiary uuid, optional>",
-    "products": {"PLAT-PRO": "<product uuid>", "PLAT-ENT": "<product uuid>", "API-CALLS": "<product uuid>", "IMPL": "<product uuid>"},
-    "sku_units": {"PLAT-PRO": "month", "PLAT-ENT": "month", "API-CALLS": "usage", "IMPL": "one-time"},
+    "products": {
+      "PLAT-PRO": "<product uuid>",
+      "PLAT-ENT": "<product uuid>",
+      "API-CALLS": "<product uuid>",
+      "IMPL": "<product uuid>"
+    },
+    "sku_units": {
+      "PLAT-PRO": "month",
+      "PLAT-ENT": "month",
+      "API-CALLS": "usage",
+      "IMPL": "one-time"
+    },
     "usage_units_per_price": 1000,
     "cash_account_code": "<cash GL account code>",
     "bank_fees_account_id": "<bank fees GL account uuid>",
@@ -26,7 +55,13 @@
     "receipt_lookback_days": 30,
     "external_reference_type": "davero",
     "po_reference_type": "purchase_order",
-    "department_field": {"field_id": "<custom field uuid>", "values": {"OPS": "<field value uuid>", "ENG": "<field value uuid>"}},
+    "department_field": {
+      "field_id": "<custom field uuid>",
+      "values": {
+        "OPS": "<field value uuid>",
+        "ENG": "<field value uuid>"
+      }
+    },
     "metadata": {
       "invoice_hold": "metadata.davero_hold",
       "invoice_promise": "metadata.davero_promise",
@@ -37,25 +72,179 @@
       "bill_match_note": "metadata.davero_match_note"
     },
     "manual_schedules": [
-      {"id": "PAYROLL", "name": "Payroll accrual", "entity": "US01", "amount": 0, "prior_amount": 0,
-       "debit": "6000", "credit": "2100", "support_ref": "payroll register", "new": false}
+      {
+        "id": "PAYROLL",
+        "name": "Payroll accrual",
+        "entity": "US01",
+        "amount": 0,
+        "prior_amount": 0,
+        "debit": "6000",
+        "credit": "2100",
+        "support_ref": "payroll register",
+        "new": false
+      }
     ]
   },
   "agents": {
-    "1": {"tier": 1, "approvers": ["billing.specialist"]},
-    "2": {"tier": 1, "approvers": ["billing.lead"]},
-    "3": {"tier": 1, "approvers": ["billing.lead"]},
-    "4": {"tier": 1, "approvers": ["ar.specialist", "controller"]},
-    "5": {"tier": 1, "approvers": ["collector"], "never_contact_tags": ["strategic", "disputed"]},
-    "6": {"tier": 3, "approvers": ["revenue.accountant", "controller"]},
-    "7": {"tier": 1, "approvers": ["buyer", "purchasing.manager"], "manager_limit": 10000},
-    "8": {"tier": 1, "approvers": ["ap.specialist"]},
-    "9": {"tier": 1, "approvers": ["ap.lead", "controller"]},
-    "10": {"tier": 1, "approvers": ["controller"]},
-    "11": {"tier": 1, "approvers": ["accountant"]},
-    "12": {"tier": 1, "approvers": ["accountant"]},
-    "13": {"tier": 0},
-    "14": {"tier": 0},
-    "15": {"tier": 1, "approvers": ["cfo"], "recipients": []}
+    "1": {
+      "tier": 1,
+      "approvers": [
+        "billing.specialist"
+      ]
+    },
+    "2": {
+      "tier": 1,
+      "approvers": [
+        "billing.lead"
+      ]
+    },
+    "3": {
+      "tier": 1,
+      "approvers": [
+        "billing.lead"
+      ]
+    },
+    "4": {
+      "tier": 1,
+      "approvers": [
+        "ar.specialist",
+        "controller"
+      ]
+    },
+    "5": {
+      "tier": 1,
+      "approvers": [
+        "collector"
+      ],
+      "never_contact_tags": [
+        "strategic",
+        "disputed"
+      ]
+    },
+    "6": {
+      "tier": 3,
+      "approvers": [
+        "revenue.accountant",
+        "controller"
+      ]
+    },
+    "7": {
+      "tier": 1,
+      "approvers": [
+        "buyer",
+        "purchasing.manager"
+      ],
+      "manager_limit": 10000
+    },
+    "8": {
+      "tier": 1,
+      "approvers": [
+        "ap.specialist"
+      ]
+    },
+    "9": {
+      "tier": 1,
+      "approvers": [
+        "ap.lead",
+        "controller"
+      ]
+    },
+    "10": {
+      "tier": 1,
+      "approvers": [
+        "controller"
+      ]
+    },
+    "11": {
+      "tier": 1,
+      "approvers": [
+        "accountant"
+      ]
+    },
+    "12": {
+      "tier": 1,
+      "approvers": [
+        "accountant"
+      ]
+    },
+    "13": {
+      "tier": 0
+    },
+    "14": {
+      "tier": 0
+    },
+    "15": {
+      "tier": 1,
+      "approvers": [
+        "cfo"
+      ],
+      "recipients": []
+    },
+    "16": {
+      "tier": 1,
+      "approvers": [
+        "cfo"
+      ],
+      "recipients": []
+    },
+    "17": {
+      "tier": 1,
+      "approvers": [
+        "consolidation.accountant",
+        "controller"
+      ]
+    },
+    "18": {
+      "tier": 1,
+      "approvers": [
+        "payroll.accountant",
+        "controller"
+      ]
+    }
+  },
+  "board": {
+    "label": "<board meeting label>",
+    "variance_abs": 5000,
+    "variance_pct": 10,
+    "last_reported": {
+      "period": "<YYYY-MM>",
+      "values": {}
+    },
+    "custom_kpis": [],
+    "recipients": []
+  },
+  "multi_erp": {
+    "mappings": {
+      "<ENTITY>": {
+        "<source account>": "<Rillet account code>"
+      }
+    },
+    "rillet_currency": {
+      "<ENTITY>": "<ISO currency>"
+    },
+    "intercompany": [],
+    "ic_tolerance": 1.0
+  },
+  "payroll": {
+    "department_map": {
+      "ENG": "ENG",
+      "G&A": "G&A",
+      "SALES": "SALES"
+    },
+    "expense_account": "6000",
+    "tax_expense_account": "6010",
+    "accrued_payroll_account": "2100",
+    "liability_account": "2150",
+    "bonus_expense_account": "6050",
+    "bonus_account": "2170",
+    "pto_account": "2160",
+    "employer_tax_rate_pct": {
+      "US01": 7.65,
+      "UK01": 13.8
+    },
+    "hours_per_year": 2080,
+    "clearing_tolerance": 1.0,
+    "pto_tolerance": 1000,
+    "holidays": []
   }
 }

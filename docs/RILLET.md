@@ -40,6 +40,9 @@ Set `RILLET_API_KEY` in the environment. Keys are created under Rillet's Organiz
 | 13 | Close readiness | `GET /close-checklists/{YYYY-MM}/tasks`, `GET /books/periods` | Reads Rillet's own checklist. |
 | 14 | Flux explainer | `GET /reports/trial-balance`, `GET /budgets/{id}/entries`, `GET /bills`, ARR waterfall | Revenue drivers from the ARR waterfall; expense drivers from bills by vendor. |
 | 15 | Reporting pack | `GET /reports/trial-balance`, `GET /reports/arr-waterfall` | Ties revenue back to the trial balance. |
+| 16 | Board-ready presentation | `GET /reports/trial-balance`, `GET /budgets/{id}/entries`, ARR waterfall, `GET /close-checklists/{YYYY-MM}/tasks` | Builds on Rillet reporting and Aura board summaries. Adds outside data (CRM, payroll headcount), KPI traceability, restatement checks and the PowerPoint deck. |
+| 17 | Multi-ERP bridge | `POST /journal-entries` into the entity's subsidiary; `GET /reports/trial-balance` for intercompany | Each outside entity needs a Rillet subsidiary in its local currency (add it to `rillet.subsidiaries`). Rillet then translates (average and closing rates, CTA) and eliminates. |
+| 18 | Payroll close | `GET /reports/trial-balance` (clearing, PTO, bonus balances), `POST /journal-entries` with `reversal_date` | Rillet's payroll integration posts the runs. The agent never posts them again; it accrues the stub period, bonus and PTO. |
 
 Webhooks (`davero/adapters/rillet/webhooks.py`) verify `X-Rillet-Signature` as documented: HMAC-SHA256 over `timestamp.id.entity.event.body`, keyed with the base64-decoded endpoint token. They then queue the matching agents (for example INVOICE CREATED runs agent 3). A 2xx must go back within 30 seconds, so queue the run instead of running it inline.
 

@@ -14,9 +14,13 @@ from .a12_recurring_entries import RecurringEntriesAgent
 from .a13_close_readiness import CloseReadinessAgent
 from .a14_flux_explainer import FluxExplainerAgent
 from .a15_reporting_pack import ReportingPackAgent
+from .a16_board_deck import BoardDeckAgent
+from .a17_multi_erp import MultiERPAgent
+from .a18_payroll_close import PayrollCloseAgent
 
 AGENTS = {cls.card.id: cls for cls in [
     ContractIntakeAgent, UsageReconcilerAgent, InvoiceTriageAgent, CashApplicationAgent, CollectionsAgent,
     RevenueEdgeCaseAgent, PlannedPOAgent, ThreeWayMatchAgent, VendorOnboardingAgent, SpendAccrualAgent,
     SubledgerReconcilerAgent, RecurringEntriesAgent, CloseReadinessAgent, FluxExplainerAgent, ReportingPackAgent,
+    BoardDeckAgent, MultiERPAgent, PayrollCloseAgent,
 ]}

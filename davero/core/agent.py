@@ -86,6 +86,18 @@ class Agent:
         return self.ctx.adapters["p2p"]
 
     @property
+    def payroll(self):
+        return self.ctx.adapters["payroll"]
+
+    @property
+    def external_ledgers(self):
+        return self.ctx.adapters["external_ledgers"]
+
+    @property
+    def reporting(self):
+        return self.ctx.adapters["reporting"]
+
+    @property
     def comms(self):
         return self.ctx.adapters["comms"]
 

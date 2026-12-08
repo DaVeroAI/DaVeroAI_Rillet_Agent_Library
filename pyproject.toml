@@ -8,6 +8,7 @@ dependencies = []
 [project.optional-dependencies]
 claude = ["anthropic>=0.40"]
 dev = ["pytest>=8"]
+board = ["python-pptx>=0.6"]
 
 [project.scripts]
 davero = "davero.__main__:main"

@@ -16,6 +16,9 @@ class CRMAdapter:
         raise NotImplementedError
 
     def contract_text(self, ref: str) -> str: raise NotImplementedError
+    def open_pipeline(self) -> list[dict]:
+        """Deals not yet closed: deal_id, customer_name, stage, lines, start_date, term_months"""
+        raise NotImplementedError
     def price_book(self) -> dict: raise NotImplementedError
 
 
@@ -106,6 +109,41 @@ class P2PAdapter:
     def create_vendor_draft(self, request_id: str, vendor: dict) -> None: raise NotImplementedError
     def update_vendor_bank(self, vendor_id: str, bank: dict, callback_verified_by: str) -> None: raise NotImplementedError
     def vendor_spend_history(self) -> list[dict]: raise NotImplementedError
+
+
+class PayrollAdapter:
+    """Rippling, Gusto, ADP, Paylocity, Justworks or Deel (the payroll register, not the GL entries).
+
+    On Rillet, the native payroll integration posts one journal entry per finalized run. The
+    agents read the register to check that posting and to build what the integration does not:
+    stub-period, bonus and PTO accruals.
+    """
+
+    def pay_runs(self, period: str) -> list[dict]:
+        """Runs paid in the period: id, entity, type (regular/off_cycle), status, period_start, period_end,
+        pay_date, gross, employer_taxes, net, lines[{employee_id, gross}]"""
+        raise NotImplementedError
+
+    def employees(self) -> list[dict]:
+        """id, name, entity, department, annual_salary, status, start_date, termination_date?, pto_hours, bonus_plan"""
+        raise NotImplementedError
+
+    def departments(self) -> list[str]: raise NotImplementedError
+    def bonus_plans(self) -> dict: raise NotImplementedError
+
+
+class ExternalLedgerAdapter:
+    """Entities whose books are still in another ERP (NetSuite, QuickBooks, Xero, Sage Intacct...)."""
+
+    def sources(self) -> list[dict]:
+        """entity, system, currency, name"""
+        raise NotImplementedError
+
+    def trial_balance(self, entity: str, period: str) -> dict:
+        """Period activity by the source's own account code, debits positive, credits negative."""
+        raise NotImplementedError
+
+    def account_name(self, entity: str, account: str) -> str: raise NotImplementedError
 
 
 class CommsAdapter:
